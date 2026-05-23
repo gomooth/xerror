@@ -11,7 +11,7 @@ import (
 func ExampleWrap() {
 	err := errors.New("first error")
 	werr := xerror.Wrap(err, "second error")
-	fmt.Println(werr.String())
+	fmt.Println(werr.Message())
 
 	// Output:
 	// second error
@@ -21,7 +21,7 @@ func ExampleWrap_xerror() {
 	err := xerror.New("first xerror")
 	werr := xerror.Wrap(err, "second xerror")
 
-	fmt.Println(werr.String())
+	fmt.Println(werr.Message())
 	fmt.Println(werr.ErrorCode() == err.ErrorCode())
 	fmt.Println(werr.HttpStatus() == err.HttpStatus())
 
@@ -35,7 +35,7 @@ func ExampleWrapWithXCode() {
 	err := xerror.New("gorm failed")
 	werr := xerror.WrapWithXCode(err, xcode.DBFailed)
 
-	fmt.Println(werr.String())
+	fmt.Println(werr.Message())
 	fmt.Println(werr.ErrorCode() != err.ErrorCode())
 	fmt.Println(werr.HttpStatus())
 
@@ -45,11 +45,11 @@ func ExampleWrapWithXCode() {
 	// 500
 }
 
-func ExampleWrapWithXCodeStatus() {
+func ExampleWrapStatus() {
 	err := xerror.New("gorm failed")
-	werr := xerror.WrapWithXCodeStatus(err, xcode.RequestParamError)
+	werr := xerror.WrapStatus(err, xcode.RequestParamError)
 
-	fmt.Println(werr.String())
+	fmt.Println(werr.Message())
 	fmt.Println(werr.ErrorCode() != err.ErrorCode())
 	fmt.Println(err.HttpStatus())
 	fmt.Println(werr.HttpStatus())
@@ -67,7 +67,7 @@ func ExampleWrapWithCode() {
 	werr := xerror.WrapWithCode(err, code)
 
 	fmt.Println(err.ErrorCode() != code)
-	fmt.Println(werr.String())
+	fmt.Println(werr.Message())
 	fmt.Println(werr.ErrorCode() == code)
 	fmt.Println(werr.ErrorCode() != err.ErrorCode())
 	fmt.Println(werr.HttpStatus())
@@ -86,7 +86,7 @@ func ExampleWrapWithCode_reserveCode() {
 	werr := xerror.WrapWithCode(err, code)
 
 	fmt.Println(err.ErrorCode() != code)
-	fmt.Println(werr.String())
+	fmt.Println(werr.Message())
 	fmt.Println(werr.ErrorCode() == code)
 	fmt.Println(werr.ErrorCode() == xcode.Unauthorized.Code())
 	fmt.Println(werr.ErrorCode() != err.ErrorCode())

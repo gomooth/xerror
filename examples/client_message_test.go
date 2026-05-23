@@ -40,12 +40,12 @@ func (er errorCodeRepository) FindByCode(code int) ([]ecode.Entity, error) {
 	case xcode.InternalServerError.Code():
 		return []ecode.Entity{
 			ecodeEntity{ID: 1, Code: 500, Client: int(ecode.ClientDefault), Message: "default message: 500"},
-			ecodeEntity{ID: 2, Code: 500, Client: int(ecode.ClientWeb), Message: "client web message: 500"},
-			ecodeEntity{ID: 3, Code: 500, Client: int(ecode.ClientH5), Message: "client h5 message: 500"},
+			ecodeEntity{ID: 2, Code: 500, Client: int(ecode.NewClient(1)), Message: "client web message: 500"},
+			ecodeEntity{ID: 3, Code: 500, Client: int(ecode.NewClient(2)), Message: "client h5 message: 500"},
 		}, nil
 	case xcode.Forbidden.Code():
 		return []ecode.Entity{
-			ecodeEntity{ID: 4, Code: 403, Client: int(ecode.ClientApp), Message: "client app message: 403"},
+			ecodeEntity{ID: 4, Code: 403, Client: int(ecode.NewClient(3)), Message: "client app message: 403"},
 		}, nil
 	default:
 		return []ecode.Entity{}, nil
@@ -56,18 +56,18 @@ func ExampleXError_ToMessage() {
 	// 错误码仓库
 	repo := &errorCodeRepository{}
 
-	err := xerror.WithXCode(xcode.InternalServerError)
+	err := xerror.NewXCode(xcode.InternalServerError)
 	// 已定义端口错误码消息，则按定义展示
-	fmt.Println(err.ToMessage(&ecode.Config{Client: ecode.ClientWeb, Repository: repo}))
-	fmt.Println(err.ToMessage(&ecode.Config{Client: ecode.ClientH5, Repository: repo}))
+	fmt.Println(err.ToMessage(&ecode.Config{Client: ecode.NewClient(1), Repository: repo}))
+	fmt.Println(err.ToMessage(&ecode.Config{Client: ecode.NewClient(2), Repository: repo}))
 	// 没有定义端口错误码消息，则按默认端口消息展示
-	fmt.Println(err.ToMessage(&ecode.Config{Client: ecode.ClientApp, Repository: repo}))
+	fmt.Println(err.ToMessage(&ecode.Config{Client: ecode.NewClient(3), Repository: repo}))
 
-	err2 := xerror.WithXCode(xcode.Forbidden)
+	err2 := xerror.NewXCode(xcode.Forbidden)
 	// 已定义端口错误码消息，则按定义展示
-	fmt.Println(err2.ToMessage(&ecode.Config{Client: ecode.ClientApp, Repository: repo}))
+	fmt.Println(err2.ToMessage(&ecode.Config{Client: ecode.NewClient(3), Repository: repo}))
 	// 没有定义端口错误码消息，也没有定义默认端口消息，则展示 XCode 消息
-	fmt.Println(err2.ToMessage(&ecode.Config{Client: ecode.ClientH5, Repository: repo}))
+	fmt.Println(err2.ToMessage(&ecode.Config{Client: ecode.NewClient(2), Repository: repo}))
 
 	// Output:
 	// client web message: 500

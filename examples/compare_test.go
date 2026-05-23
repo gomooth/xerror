@@ -8,7 +8,7 @@ import (
 )
 
 func ExampleIsXCode() {
-	err := xerror.WithXCode(xcode.InternalServerError)
+	err := xerror.NewXCode(xcode.InternalServerError)
 	success := xcode.InternalServerError
 	fmt.Println(xerror.IsXCode(err, success))
 
@@ -20,7 +20,7 @@ func ExampleIsXCode() {
 }
 
 func ExampleIsErrorCode() {
-	err := xerror.WithXCode(xcode.InternalServerError)
+	err := xerror.NewXCode(xcode.InternalServerError)
 	fmt.Println(xerror.IsErrorCode(err, xcode.InternalServerError.Code()))
 
 	// Output: true
@@ -29,7 +29,7 @@ func ExampleIsErrorCode() {
 func ExampleIsErrorCode_code() {
 	code := 3333
 	failed := 333
-	err := xerror.WithCode(code, "server error")
+	err := xerror.NewCode(code, "server error")
 	fmt.Println(xerror.IsErrorCode(err, code))
 	fmt.Println(xerror.IsErrorCode(err, failed))
 

@@ -1,92 +1,67 @@
 package xcode
 
 import (
+	"fmt"
 	"net/http"
 )
 
-func New(code int) XCode {
-	return NewWithMessage(code, InternalServerError.String())
-}
-
 // NewMessage 创建仅含消息的 XCode
-// httpStatus 默认为 500，code 默认为 CodeNone(0)
+// httpStatus 默认为 500，code 默认为 CodeNone(-1)
 // 如需自定义 code，请使用 NewWithMessage
 func NewMessage(message string) XCode {
-	return &xCode{
-		httpStatus: http.StatusInternalServerError,
-		code:       CodeNone,
-		message:    message,
-	}
+	return NewWithHTTPStatus(CodeNone, http.StatusInternalServerError, message)
 }
 
+// NewWithMessage 创建自定义 XCode。
+// 不查注册表，httpStatus 默认 500。
+// 如需从注册表继承 httpStatus，请使用 NewFromRegistry。
 func NewWithMessage(code int, message string) XCode {
-	// CodeNone 不走仓库查找和保留码检查
 	if code == CodeNone {
-		return &xCode{
-			httpStatus: http.StatusInternalServerError,
-			code:       CodeNone,
-			message:    message,
-		}
+		return &xCode{httpStatus: http.StatusInternalServerError, code: CodeNone, message: message}
 	}
+	return NewWithHTTPStatus(code, http.StatusInternalServerError, message)
+}
 
-	// 如果是已定义的 code，直接返回；否则构建一个
-	repo := Repository()
-	if rc, ok := repo.Find(code); ok {
+// NewFromRegistry 创建 XCode，优先从注册表查找已注册的 httpStatus。
+// 若注册表中存在该 code，继承其 httpStatus；否则默认 500。
+func NewFromRegistry(code int, message string) XCode {
+	if code == CodeNone {
+		return &xCode{httpStatus: http.StatusInternalServerError, code: CodeNone, message: message}
+	}
+	if rc, ok := find(code); ok {
 		return WithMessage(rc, message)
 	}
-
-	// 非已定义的，需要检查错误码
-	if MinReservedCode <= code && code <= MaxReservedCode {
-		return ErrorCodeFailed
-	}
-
-	return &xCode{
-		httpStatus: http.StatusInternalServerError,
-		code:       code,
-		message:    message,
-	}
+	return NewWithHTTPStatus(code, http.StatusInternalServerError, message)
 }
 
-// WithMessage 基于已有 XCode 创建新实例，可覆盖消息。
+// WithMessage 基于已有 XCode 创建新实例，并覆盖消息。
 // 保留原始 httpStatus 和 code，仅替换 message。
 func WithMessage(xcode XCode, message string) XCode {
-	msg := xcode.String()
-	if len(message) > 0 {
-		msg = message
-	}
+	return NewWithHTTPStatus(xcode.Code(), xcode.HttpStatus(), message)
+}
 
-	return &xCode{
-		httpStatus: xcode.HttpStatus(),
-		code:       xcode.Code(),
-		message:    msg,
-	}
+// WithHttpStatus 基于已有 XCode 创建新实例，并覆盖 httpStatus。
+// 保留原始 code 和 message，仅替换 httpStatus。
+func WithHttpStatus(xcode XCode, httpStatus int) XCode {
+	return NewWithHTTPStatus(xcode.Code(), httpStatus, xcode.String())
 }
 
 // NewWithHTTPStatus 创建指定 code、httpStatus 和 message 的 XCode。
-// 优先从仓库查找已注册的 code，保留其 httpStatus；
-// 仅在仓库中不存在时使用传入的 httpStatus。
+// 不查仓库，始终使用传入的 httpStatus。
 func NewWithHTTPStatus(code int, httpStatus int, message string) XCode {
-	// CodeNone 不走仓库查找和保留码检查
-	if code == CodeNone {
-		return &xCode{
-			httpStatus: httpStatus,
-			code:       CodeNone,
-			message:    message,
-		}
+	if code == ForbiddenCode {
+		panic(fmt.Sprintf("xcode: cannot create XCode with forbidden code %d", code))
 	}
-
-	repo := Repository()
-	if rc, ok := repo.Find(code); ok {
-		return WithMessage(rc, message)
-	}
-
-	if MinReservedCode <= code && code <= MaxReservedCode {
-		return ErrorCodeFailed
-	}
-
 	return &xCode{
 		httpStatus: httpStatus,
 		code:       code,
 		message:    message,
 	}
+}
+
+// RegisterAndValidate 注册错误码并校验，返回校验问题。
+// 注册失败时返回 error，注册成功时返回校验结果。
+func RegisterAndValidate(codes ...XCode) ([]ValidationIssue, error) {
+	Register(codes...)
+	return Validate(), nil
 }

@@ -9,19 +9,19 @@ import (
 
 func ExampleNew() {
 	err := xerror.New("whoops")
-	fmt.Println(err.String())
+	fmt.Println(err.Message())
 	fmt.Println(err.HttpStatus())
 	fmt.Println(err.ErrorCode())
 
 	// Output: whoops
 	// 500
-	// 0
+	// -1
 }
 
-func ExampleWithCode() {
+func ExampleNewCode() {
 	code := 1001
-	err := xerror.WithCode(code, "server error message")
-	fmt.Println(err.String())
+	err := xerror.NewCode(code, "server error message")
+	fmt.Println(err.Message())
 	fmt.Println(err.HttpStatus())
 	fmt.Println(err.ErrorCode())
 
@@ -31,13 +31,13 @@ func ExampleWithCode() {
 	// 1001
 }
 
-func ExampleWithCode_reserveCode() {
+func ExampleNewCode_reserveCode() {
 	code := 500
-	err := xerror.WithCode(code, "customize server error message")
-	fmt.Println(err.String())
+	err := xerror.NewCode(code, "customize server error message")
+	fmt.Println(err.Message())
 	fmt.Println(err.HttpStatus())
 	fmt.Println(err.ErrorCode())
-	fmt.Println(err.String() != xcode.InternalServerError.String())
+	fmt.Println(err.Message() != xcode.InternalServerError.String())
 
 	// Output:
 	// customize server error message
@@ -46,34 +46,34 @@ func ExampleWithCode_reserveCode() {
 	// true
 }
 
-func ExampleWithCodef() {
+func ExampleNewCodef() {
 	code := 1001
-	err := xerror.WithCodef(code, "format error: code[%d] message: %s", code, "some error")
-	fmt.Println(err.String())
+	err := xerror.NewCodef(code, "format error: code[%d] message: %s", code, "some error")
+	fmt.Println(err.Message())
 
 	// Output:
 	// format error: code[1001] message: some error
 }
 
-func ExampleWithXCode() {
-	err := xerror.WithXCode(xcode.InternalServerError)
-	fmt.Println(err.String())
+func ExampleNewXCode() {
+	err := xerror.NewXCode(xcode.InternalServerError)
+	fmt.Println(err.Message())
 
 	// Output:
 	// 内部服务错误
 }
 
-func ExampleWithXCodeMessage() {
-	err := xerror.WithXCodeMessage(xcode.InternalServerError, "customize error message")
-	fmt.Println(err.String())
+func ExampleNewXCode_withMessage() {
+	err := xerror.NewXCode(xcode.InternalServerError, "customize error message")
+	fmt.Println(err.Message())
 
 	// Output:
 	// customize error message
 }
 
-func ExampleWithXCodeMessagef() {
-	err := xerror.WithXCodeMessagef(xcode.InternalServerError, "format error message: %s", "some error")
-	fmt.Println(err.String())
+func ExampleNewXCodef() {
+	err := xerror.NewXCodef(xcode.InternalServerError, "format error message: %s", "some error")
+	fmt.Println(err.Message())
 
 	// Output:
 	// format error message: some error

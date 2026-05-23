@@ -2,33 +2,49 @@ package ecode
 
 import "testing"
 
-func TestClient_Values(t *testing.T) {
-	clients := []struct {
-		client Client
-		name   string
-	}{
-		{ClientDefault, "ClientDefault"},
-		{ClientWeb, "ClientWeb"},
-		{ClientH5, "ClientH5"},
-		{ClientApp, "ClientApp"},
-		{ClientIOS, "ClientIOS"},
-		{ClientAndroid, "ClientAndroid"},
-		{ClientWechatPublicAccount, "ClientWechatPublicAccount"},
-		{ClientWechatMiniProgram, "ClientWechatMiniProgram"},
+func TestClient_Default(t *testing.T) {
+	if ClientDefault != 0 {
+		t.Fatalf("expected ClientDefault=0, got %d", ClientDefault)
 	}
+}
 
-	for i, c := range clients {
-		if int(c.client) != i {
-			t.Fatalf("%s: expected %d, got %d", c.name, i, c.client)
+func TestClient_String(t *testing.T) {
+	tests := []struct {
+		client Client
+		want   string
+	}{
+		{ClientDefault, "Default"},
+		{NewClient(1), "Client(1)"},
+		{CustomClientStart, "Client(1000)"},
+		{NewClient(2000), "Client(2000)"},
+	}
+	for _, tt := range tests {
+		if got := tt.client.String(); got != tt.want {
+			t.Errorf("Client.String() = %q, want %q", got, tt.want)
 		}
 	}
 }
 
 func TestConfig_Fields(t *testing.T) {
 	c := Config{
-		Client: ClientWeb,
+		Client: NewClient(1),
 	}
-	if c.Client != ClientWeb {
-		t.Fatalf("expected ClientWeb, got %d", c.Client)
+	if c.Client != NewClient(1) {
+		t.Fatalf("expected Client(1), got %d", c.Client)
+	}
+}
+
+func TestClient_CustomClient(t *testing.T) {
+	tests := []struct {
+		client   Client
+		expected string
+	}{
+		{CustomClientStart, "Client(1000)"},
+		{NewClient(2000), "Client(2000)"},
+	}
+	for _, tt := range tests {
+		if tt.client.String() != tt.expected {
+			t.Errorf("Client(%d).String() = %q, want %q", tt.client, tt.client.String(), tt.expected)
+		}
 	}
 }
