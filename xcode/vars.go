@@ -35,6 +35,7 @@ var (
 	DBRecordExist       = define(1004, http.StatusInternalServerError, "数据已存在")
 	DBRequestParamError = define(1005, http.StatusBadRequest, "数据库操作请求参数错误")
 	DBDuplicateEntry    = define(1006, http.StatusBadRequest, "数据库存在重复数据")
+	DBConnectFailed     = define(1007, http.StatusInternalServerError, "数据库连接失败")
 
 	// GRPC 错误，前缀 2
 
